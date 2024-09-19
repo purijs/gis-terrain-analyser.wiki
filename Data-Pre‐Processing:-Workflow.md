@@ -30,4 +30,11 @@ This table provides a high-level summary for different stages of processing the 
 
 ---
 
+### Data Flow Architecture
+
+![](https://github.com/purijs/terrain-mapper/blob/main/images/credium.drawio.png)
+
+---
+
+### Data Engineering Practices
 
