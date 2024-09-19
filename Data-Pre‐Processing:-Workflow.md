@@ -69,3 +69,25 @@ In this project, it was founder cheaper and faster to partition the `220 Million
 1. Faster user querying simulating a DB because data is already partitioned and each partition is insignificant
 2. Interpolation can be limited to the bounds of the GeoHash, cheaper on the memory use
 
+The final structure is something like this:
+
+```
+    /db/
+      ├── u4pruyd/
+      │   ├── buildings.parquet
+      │   └── parcels.parquet
+      │   └── dtm.parquet
+      │   └── rasters/slope.tif (interpolated DTM heights as raster by grid)
+      ├── u4pruyf/
+      │   ├── buildings.parquet
+      │   └── parcels.parquet
+      │   └── dtm.parquet
+      │   └── rasters/slope.tif
+      └── ...
+    ```
+
+**Generating Layers from Slope**
+
+Once we have merged all the slope rasters into a single layer (not important though) we can use `gdaldem` to extract the following layers from it:
+
+* 
