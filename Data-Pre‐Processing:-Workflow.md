@@ -77,17 +77,77 @@ The final structure is something like this:
       │   ├── buildings.parquet
       │   └── parcels.parquet
       │   └── dtm.parquet
-      │   └── rasters/slope.tif (interpolated DTM heights as raster by grid)
+      │   └── rasters/interpolation.tif (interpolated DTM heights as raster by grid)
       ├── u4pruyf/
       │   ├── buildings.parquet
       │   └── parcels.parquet
       │   └── dtm.parquet
-      │   └── rasters/slope.tif
+      │   └── rasters/interpolation.tif
       └── ...
-    ```
+```
 
 **Generating Layers from Slope**
 
-Once we have merged all the slope rasters into a single layer (not important though) we can use `gdaldem` to extract the following layers from it:
+Once we have merged all the interpolation rasters into a single layer (not important though) we can use `gdaldem` to extract the following layers from it:
 
-* 
+* Slope: This represents the steepness or gradient of the terrain at a specific pixel
+* Aspect: The compass direction that a slope faces. `0° = North 90° = East 180° = South 270° = West`
+* TRI: Terrain Ruggedness Index quantifies the amount of elevation difference between adjacent pixels
+* TPI: Topographic Position Index compares the elevation of a pixel to the mean elevation of its surrounding pixels
+* Roughness: Roughness is the measure of the variation in elevation within a neighborhood around a pixel. It indicates how much the surface varies vertically
+
+### Deriving Custom Layers
+
+To further perform feature engineering for example as something that can be used for Machine Learning purposes, following features were derived at the GeoHash level at resolution 8.
+
+**1. Soil Erosion Risk (SER) Calculation**
+
+Soil Erosion Risk (SER) is calculated by considering both **terrain factors** (e.g., slope) and **soil properties** (e.g., clay content, sand content, soil organic carbon). A higher SER score indicates a higher risk of soil erosion.
+
+_Terrain Factors:_
+- **Slope**: Steeper slopes increase soil erosion as water moves faster and carries soil away.
+- **TPI (Topographic Position Index)**: Higher TPI values (ridges) reduce erosion risk as water runs off rather than accumulates.
+- **TRI (Terrain Ruggedness Index)**: Rugged terrain increases erosion risk due to greater surface exposure.
+
+_Soil Factors:_
+- **Clay Content** (`clay.tif`): Higher clay content **reduces** erosion risk by stabilizing soil and improving water retention.
+- **Sand Content** (`sand.tif`): Higher sand content **increases** erosion risk, as sandy soils are less cohesive and more prone to being washed away.
+- **Soil Organic Carbon (SOC)** (`soc.tif`): Higher SOC content **reduces** erosion risk by improving soil structure and water retention.
+- **pH Level** (`ph.tif`): Extremes in pH (either very high or very low) can affect plant growth and indirectly increase erosion risk. However, its impact on erosion is generally **neutral**.
+- **Bulk Density (BD)** (`BD.tif`): Higher bulk density (compacted soil) **increases** erosion risk by reducing water infiltration and increasing runoff.
+
+_SER Calculation Process:_
+1. **Terrain Contribution**: The terrain factors (e.g., slope, TPI, TRI) are processed first using raster data to determine their contribution to erosion risk.
+2. **Soil Contribution**: Soil factors are processed next, and the impact of these factors is adjusted based on their positive or negative effect on erosion.
+3. **Slope Amplification**: The slope factor amplifies the effect of soil properties on erosion, meaning that steeper slopes will lead to a higher SER score.
+4. The final SER score is a weighted sum of these factors, with higher values indicating a higher erosion risk.
+
+**2. Solar Energy Potential Calculation**
+
+The solar energy potential for each geohash is determined by calculating the **angle of incidence** of sunlight on the surface based on the terrain's slope and aspect.
+
+_Solar Energy Calculation Process:_
+1. **Slope and Aspect**: The terrain's slope and aspect are used to calculate how directly sunlight hits the surface.
+2. **Angle of Incidence**: The function `calculate_angle_of_incidence` computes the angle between the sun's rays and the terrain surface based on the solar altitude and azimuth.
+3. **Solar Potential**: The solar potential is calculated as the cosine of the angle of incidence, determining how much sunlight directly strikes the surface. Higher cosine values mean higher solar potential.
+
+The solar energy potential is stored in the `solar` column for each geohash, representing the available solar energy in that area.
+
+**3. Terrain Risk Calculation**
+
+The **Terrain Risk Map** is created by combining SER, solar potential, and additional terrain factors such as slope, TPI, and TRI.
+
+_Weights for Terrain Risk:_
+- **Slope**: 15% weight
+- **TPI**: 25% weight (higher TPI reduces risk)
+- **TRI**: 25% weight (higher TRI increases risk)
+- **SER**: 35% weight (direct contribution from soil erosion risk)
+
+_Terrain Risk Calculation Process:_
+1. The **SER** is incorporated with a positive impact, meaning higher SER values increase terrain risk.
+2. Each **terrain factor** (e.g., slope, TPI, TRI) is processed based on its contribution to terrain risk. Slope and TRI increase risk, while TPI reduces it.
+3. The terrain risk score is the weighted sum of these factors, providing a comprehensive risk assessment for each geohash.
+
+
+
+
