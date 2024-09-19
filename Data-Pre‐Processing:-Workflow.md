@@ -148,6 +148,33 @@ _Terrain Risk Calculation Process:_
 2. Each **terrain factor** (e.g., slope, TPI, TRI) is processed based on its contribution to terrain risk. Slope and TRI increase risk, while TPI reduces it.
 3. The terrain risk score is the weighted sum of these factors, providing a comprehensive risk assessment for each geohash.
 
+---
 
+## Raster and Vector Rendering
 
+**COG For Rasters:**
+
+- **Tiled Structure**: COGs are internally organized into tiles, making it possible to fetch only the required portions of the raster data, rather than downloading the entire file.
+- **Overviews**: COGs can include multiple resolutions (overviews) of the raster, allowing access to lower-resolution data quickly when zoomed out, and higher resolution when zoomed in.
+- **HTTP Range Requests**: COGs leverage HTTP range requests, allowing to request specific parts of the file without downloading everything
+- **Cloud Friendly**: COGs are natively designed for cloud-based environments, making them efficient for retrieval from object storage
+
+In this application, COG files are used to render raster layers such as **slope**, **aspect**, **terrain risk**, and **solar potential**
+
+**Tippecanoe and Vector Tile Rendering**
+
+For rendering vector data (like building footprints or parcel boundaries), **Tippecanoe** to generate **MBTiles** was used. Tippecanoe is a tool for converting large GeoJSON/GPKG into vector tilesets that can be rendered by web maps.
+
+_What is MBTiles?_
+
+**MBTiles** is a format for storing map tiles (both raster and vector) in a single SQLite database. It allows for efficient storage and retrieval of pre-rendered map tiles.
+
+_How MBTiles Works:_
+
+- **Tiles**: Map tiles are small images or data chunks representing a small section of the map at a given zoom level.
+- **Zoom Levels**: MBTiles organizes the data into different zoom levels. At higher zoom levels, more detailed tiles are available; at lower zoom levels, fewer tiles cover larger areas.
+
+_Tippecanoe and PBF (Protocolbuffer Binary Format)_
+
+Tippecanoe converts vector data into vector tiles stored in the **PBF (Protocolbuffer Binary Format)**, which is a highly efficient binary format used for transmitting data over the web. PBF reduces the size of the vector tile data, making it faster to send and render in web applications.
 
