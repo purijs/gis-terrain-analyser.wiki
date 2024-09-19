@@ -32,9 +32,23 @@ This table provides a high-level summary for different stages of processing the 
 
 ### Data Flow Architecture
 
+This diagram depicts the high-level working of different scripts for preparing the data
+
 ![](https://github.com/purijs/terrain-mapper/blob/main/images/credium.drawio.png)
 
----
+### Workflow Highlights
 
-### Data Engineering Practices
+The data preparation steps are broken into multiple files so as to scale each component independently, this section provides more conceptual detail for each step considering data engineering best practices
+
+The nature of this project makes it a `OLAP` heavy workload rather than a `OLTP`, this understanding can help us choose the relevant tools and ensure a relevant system design. As a first, we would like to extract insights at scale (Country level or continent level) and not really perform any real-time transactions. The real-time querying is however a secondary objective where users would like to interact with the derived results in real-time.
+
+**Data Normalisation (xyz To Parquet)**
+
+Before any kind of analysis is performed, it is ideal to have multiple data sources converged into a cost-efficient and scalable format. Spatial data have particularly this problem where each `coordinate` is a `float` value, this becomes potentially costly in terms of cost and performance when we talk about complex `Polygons` or a lot of **simple Polygons**.
+´üp
+`Parquet` supports complex data types, is columnar (`OLAP` friendly) making it an ideal format to store any `on-disk` data. As a result, all input `xyz` files are converted into `Parquet` or rather `GeoParquet` because it stores the spatial attributes as well.
+
+**Interpolation of DTM**
+
+It is 
 
