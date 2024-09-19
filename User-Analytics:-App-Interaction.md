@@ -8,4 +8,18 @@ User can enable the buildings layer, then enable a raster layer and finally perf
 
 The analysis performed in two different ways:
 
-* Zonal-level Variation
+* Zonal-level Variation: In this, a footprint is divided into 4 zones approximately, North-East-West-South based on the coordinates. A textual interpretation is then provided for `mean` values observed in each of the zones, for example, is some value is high, low, or medium. This focuses on internal divisions of the building footprint to analyze terrain variations directly under the building.
+
+Refer the screenshots below:
+
+![](https://github.com/purijs/terrain-mapper/blob/main/images/zonal_divisions.png)
+
+Following kind of table is produced for each Building:
+
+![](https://github.com/purijs/terrain-mapper/blob/main/images/output_table.png)
+
+* Neighborhood Variation: In this, the opposite is analysed, a small buffer is drawn around the building footprint, the footprint itself is removed so as to only include the ring structure around the building. A similar analysis is performed for the resulting region. This can be useful for example to analyse how the surrounding terrain can create problems for the current footprint
+
+A similar tabular output is produced for Neighborhood analysis
+
+
