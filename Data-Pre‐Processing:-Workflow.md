@@ -1,10 +1,12 @@
-
-## Pre-Processing Workflow
-
-The project is built on majorly three sources of data inputs:
+The project is built on majorly three sources of original data inputs and one external _soil data source_:
 1. buildings.parquet
 2. parcels.parquet
 3. Digital Terrain Data from [German State Gov.](bw.de/#/%28sidenav:product/3%29)
+
+**Soil Data**
+
+To estimate soil erosion risk that could be potentially useful for terrain risk analysis, following soil property rasters were acquired
+`pH, Soil Organic Carbon, Bulk Density, clay, sand`
 
 ---
 
