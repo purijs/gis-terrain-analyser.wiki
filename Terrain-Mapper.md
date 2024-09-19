@@ -24,3 +24,14 @@ If you'd like to prepare the data from scratch, [read this](https://github.com/p
 
 1. [Data PreProcessing Workflow](https://github.com/purijs/terrain-mapper/wiki/Data-Pre%E2%80%90Processing:-Workflow) explains the data preparation steps in [preprocess/](https://github.com/purijs/terrain-mapper/blob/main/preprocess/), _aimed for Developers_
 2. [User Analytics: App Interaction](https://github.com/purijs/terrain-mapper/wiki/User-Analytics:-App-Interaction) explains how user can infer the analysis made in the UI, _aimed at Business Users_
+
+### Possible Improvements/Challenges Encountered
+
+* Interpolation at scale using grid system causes artifacts at edges of grids
+* Initially, DuckDb as a spatial DB was also explored however due to lack of spatial operations support it was dropped
+* Data normalisation/ingestion needs to be sophisticated. Not all data sources might provide data in `xyz` format
+* Data Pipelines can be automated. If there's an updated DTM file, it should trigger a chain of actions, all the way to create final products
+* Data should be usable for querying by internal team members for analytics without affect the Product's performance. 
+* Distributed workloads can be tested with Apache Sedona
+* Data pipelines should be separated from feature pipeline. One should be able to promote feature across different environments like `DEV/QA/PRD` without depending on Data Changes, for example, if a raster does not exist in `PRD` environment, it should not stop release of features
+* Segregate data by `environments`. Developers would want to test with certain subsets of Data before releasing features to `PRD`
