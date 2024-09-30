@@ -34,7 +34,7 @@ This table provides a high-level summary for different stages of processing the 
 
 This diagram depicts the high-level working of different scripts for preparing the data
 
-![](https://github.com/purijs/terrain-mapper/blob/main/images/credium.drawio.png)
+![](https://github.com/purijs/terrain-mapper/blob/main/images/architecture.png)
 
 ### Workflow Highlights
 
